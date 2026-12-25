@@ -21,6 +21,16 @@ def test_normalize_sample_block_br_lines():
     assert _normalize_sample_block(raw) == "5 3 5\n5 -5 5 1 -4\n2 1 2"
 
 
+def test_normalize_sample_block_keeps_angle_brackets_in_plain_text():
+    # Plain-text samples containing "<><\n><>" must not be treated as HTML tags.
+    plain = "2 3\n<><\n><>\n1 1\n2 1"
+    assert _normalize_sample_block(plain) == plain
+
+
+def test_normalize_sample_block_unescapes_entities():
+    assert _normalize_sample_block("&lt;&gt;&lt;\n&gt;&lt;&gt;") == "<><\n><>"
+
+
 def _legacy_sample_html() -> str:
     """Old template: plain <pre> without attributes."""
     return """

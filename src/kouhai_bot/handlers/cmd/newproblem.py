@@ -283,6 +283,7 @@ async def _post_new_problem_locked(
             msg_id=message_id or None,
             browser=rt.browser,
             prerendered_png=prerendered_png,
+            notice=high_difficulty_notice(prepared.state),
         )
         if not mid:
             logger.error("[group_%s] New problem card send failed", group_openid)
@@ -319,10 +320,6 @@ async def _post_new_problem_locked(
             await problems.set_problem_summary(
                 db, pid, "", "incomplete", prepared.statement_sha256,
             )
-
-        notice = high_difficulty_notice(prepared.state)
-        if notice:
-            await rt.sender.send_group_text(group_openid, notice)
 
         logger.info("[group_%s] New problem posted ✓ pid=%s", group_openid, pid)
         return True

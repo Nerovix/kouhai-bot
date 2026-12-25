@@ -544,3 +544,25 @@ async def test_send_problem_card_tall_image_fixed_height(sender, monkeypatch):
     await send_problem_card(sender, G, post_msg="题面", sample_messages=["样例"])
     content = sender._rest.sent[0][1]["markdown"]["content"]
     assert content == "![题目 #22px #132px](qqbot-media://image/v1/TOKEN)"
+
+async def test_send_problem_card_notice_rides_in_same_markdown(sender, fake_render):
+    mid = await send_problem_card(
+        sender, G, post_msg="题面", sample_messages=["样例"], notice="提示语",
+    )
+    assert mid == "M1"
+    assert len(sender._rest.sent) == 1
+    payload = sender._rest.sent[0][1]
+    assert payload["msg_type"] == 2
+    assert payload["markdown"]["content"] == (
+        "![题目 #45px #132px](qqbot-media://image/v1/TOKEN)\n\n提示语"
+    )
+
+
+async def test_send_problem_card_notice_in_text_fallback(sender, fake_render):
+    sender._rest.md_upload_response = {}
+    mid = await send_problem_card(
+        sender, G, post_msg="题面", sample_messages=["样例"], notice="提示语",
+    )
+    assert mid == "M1"
+    assert len(sender._rest.sent) == 1
+    assert sender._rest.sent[0][1]["content"] == "题面\n\n样例\n\n提示语"

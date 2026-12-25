@@ -81,14 +81,12 @@ async def resend_current_problem_group(
             msg_id=message_id or None,
             browser=rt.browser,
             prerendered_png=prerendered_png,
+            notice=high_difficulty_notice(current),
         )
         if mid:
             ref_idx = rt.sender.ref_idx_for(mid)
             if ref_idx and pid:
                 await posts.record_message_ref(db, group_openid, ref_idx, pid, mid)
-            notice = high_difficulty_notice(current)
-            if notice:
-                await rt.sender.send_group_text(group_openid, notice)
             if pid and await state.is_problem_solved(db, group_openid, pid):
                 await rt.sender.send_group_text(
                     group_openid, "这题已经通过啦，可以发 /np 挑战下一题～",

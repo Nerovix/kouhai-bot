@@ -458,3 +458,5 @@ owner 对比真机手机转发卡与我们的 /help 长图，指出三处缺陷�
 - 完全移除 /feedback（2026-11-23，owner：「好像没有人用」，非文档清理而是功能下线）：删除 `handlers/cmd/feedback.py`、`db/repos/feedback.py`、`tests/test_feedback.py`；`db/schema.py` 去掉 `bad_reports`/`last_interaction` 两表；`shared.py` 删除 `REPLIED_RESULTS`/`BAD_REPORTS_FORMAT_VERSION` 与全部 bad_reports/last_interaction JSON 辅助；submit `_save_context_record`、sync `_import` 去掉 last_interaction 写入；help 分节去掉 feedback；registry 触发词 13→12（别名 6→5）。既有数据库中的两张孤儿表不主动 DROP（`CREATE TABLE IF NOT EXISTS` 不会重建，旧数据留在原机，不丢数据、不再读写）。`REPLIED_RESULTS` 保留在 `db/repos/submissions.py`——它是 `/sync` 跨群拉取的过滤条件，与 feedback 无关。README/AGENTS.md 同步（含删除「已移除的旧指令」说明段），全量 **710 passed**。
 
 - 样例含尖括号被吃行（2026-12-25，owner 截图反馈 676D 样例 2 少一行）：**根因**＝`problems/content.py:normalize_sample_block` 用 `<[^>]+>` 删标签，把纯文本样例 `<><\n><>` 匹配成 `<\n>` 删掉（变成 `<><>`）。**修**＝只删真 HTML 标签 `</?[A-Za-z][^>]*>`；tests 增加纯文本尖括号与 HTML 实体两个用例。旧卡片缓存需失效重渲染。
+
+- 难度提示并入题卡消息（2026-12-25，owner：题卡长图和「难度较高」提示分两条发太啰嗦）：`send_problem_card` 新增 `notice` 参数，同一 markdown 里图片下方追加提示文本（文本兜底也带上）；`newproblem.py` 与 `stubs.py` 不再单独 `send_group_text(notice)`。

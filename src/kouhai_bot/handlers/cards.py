@@ -242,7 +242,13 @@ async def send_problem_card(
     msg_id: str | None = None,
     browser: RenderBrowser | None = None,
     prerendered_png: bytes | None = None,
+    notice: str = "",
 ) -> str | None:
+    """Send the problem card (markdown long image + action buttons).
+
+    ``notice`` (e.g. the high-difficulty caution) rides in the same markdown
+    message right under the image so the bot sends one message instead of two.
+    """
     bot_name = sender.bot_name or "KouhaiBot"
     nodes = build_problem_card_nodes(
         post_msg=post_msg,
@@ -255,6 +261,8 @@ async def send_problem_card(
         post_msg=post_msg, sample_messages=list(sample_messages),
         notes_message=notes_message,
     )
+    if notice:
+        fallback = f"{fallback}\n\n{notice}"
     png = prerendered_png
     if png is None:
         try:
@@ -274,6 +282,8 @@ async def send_problem_card(
             # original problem identity (anti-spoiler). The rendered header
             # already carries the generic title.
             md = f"![{_PROBLEM_CARD_TITLE} #{hw}px #{hh}px]({url})"
+            if notice:
+                md = f"{md}\n\n{notice}"
             try:
                 mid = await sender.send_group_markdown(
                     group_openid, md, keyboard=problem_action_keyboard(), msg_id=msg_id,
